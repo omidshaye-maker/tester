@@ -1,0 +1,50 @@
+# Environments
+.venv/
+venv/
+env/
+.env
+.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Data — never commit permits, plans, or cached parcel data
+data/permits/
+data/plans/
+data/cache/
+cache/
+*.pdf
+!docs/**/*.pdf
+
+# Vector store
+chroma_db/
+*.lance/
+*.sqlite
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Build + dist
+build/
+dist/
+*.egg
+
+# Notebooks scratch
+.ipynb_checkpoints/
+
+# Logs
+*.log
+logs/
+
+# Output
+output/
+*.tmp
