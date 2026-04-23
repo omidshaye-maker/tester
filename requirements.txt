@@ -1,0 +1,47 @@
+# Core
+
+anthropic>=0.40.0
+python-dotenv>=1.0.0
+pydantic>=2.8.0
+requests>=2.32.0
+
+# PDF parsing
+
+pymupdf>=1.24.0
+pdfplumber>=0.11.0
+pillow>=10.4.0
+
+# Vector store + retrieval
+
+chromadb>=0.5.0
+
+# Caching
+
+diskcache>=5.6.0
+
+# UI (MVP)
+
+streamlit>=1.38.0
+
+# Reports
+
+jinja2>=3.1.0
+weasyprint>=62.0
+
+# Geospatial (future-proof, light use for MVP)
+
+shapely>=2.0.0
+
+# Future: DXF ingestion
+
+# ezdxf>=1.3.0
+
+# Future: OCR fallback
+
+# paddleocr>=2.8.0
+
+# Dev
+
+pytest>=8.0.0
+ruff>=0.6.0
+ipykernel>=6.29.0
