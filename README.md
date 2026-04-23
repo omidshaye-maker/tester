@@ -1,147 +1,114 @@
-# noahS
 # PermitAI
 
-AI-powered building permit pre-evaluation tool for California.
+Pre-submission intelligence for building permits. Upload architectural plans, get a structured evaluation of likely violations, missing info, and approval risks — before the city sees them.
 
-Upload building plans → get an approval likelihood score and detailed code compliance issues before submitting to the city.
+**Status:** 🚧 MVP in development. Not production-ready. Not a substitute for licensed architects, engineers, or legal advice.
 
----
+-----
 
-## 🚀 Core Features
+## What it does
 
-- Upload DWG, DXF, or PDF building plans  
-- Extract dimensions, annotations, and layout data  
-- Compare against California Building Code + local zoning  
-- AI-powered evaluation using Claude  
-- Structured output:
-  - Approval likelihood score
-  - Critical issues
-  - Minor issues
-  - Compliant items
-  - Missing information
+Given a set of architectural PDFs and a project address, PermitAI:
 
----
+1. Resolves parcel zoning + overlays (LA City)
+1. Extracts key project facts from the plan set
+1. Retrieves applicable code (CBC + LA amendments + LADBS bulletins + ZA interpretations)
+1. Flags violations, missing information, and risk areas with citations
+1. Outputs a correction-list-style report
 
-## 🧠 How It Works
+-----
 
-1. User uploads plans + selects jurisdiction  
-2. Files are parsed:
-   - DXF/DWG → structured JSON + rendered image  
-   - PDF → text extraction + manual dimension input  
-3. Relevant building + zoning codes are retrieved from vector store  
-4. Data is sent to Claude for evaluation  
-5. Structured JSON response is returned and displayed in dashboard  
+## MVP Scope
 
----
+- **Jurisdiction:** City of Los Angeles only
+- **Project type:** Single-family residential (new + major additions)
+- **Input:** PDF only (vector or raster)
 
-## 🛠 Tech Stack
+See [`CONTEXT.md`](./CONTEXT.md) for full scope + deferred items.
 
-Frontend
-- React + Vite  
+-----
 
-Backend
-- FastAPI (Python)  
+## Repo structure
 
-Database
-- PostgreSQL  
+```
+permitai/
+├── README.md              # You are here
+├── CONTEXT.md             # Project brain — what & why
+├── ARCHITECTURE.md        # Agent design + data flow + tech stack
+├── ROADMAP.md             # 12-week phased build plan
+├── .gitignore
+├── .env.example           # Required API keys + config
+├── requirements.txt       # Python dependencies
+├── src/
+│   └── permitai/
+│       ├── agents/        # Orchestrator + sub-agents
+│       ├── code/          # Code ingestion + vector retrieval
+│       ├── parcel/        # ArcGIS + ZIMAS wrappers
+│       ├── plans/         # PDF parsing
+│       ├── eval/          # Rule checks
+│       └── report/        # Output generation
+├── data/
+│   ├── codes/             # Ingested code sources
+│   ├── bulletins/         # LADBS Info Bulletins
+│   └── permits/           # Test permits (gitignored)
+├── tests/
+└── notebooks/             # Exploration + eval runs
+```
 
-Storage
-- Supabase  
+-----
 
-Vector Store
-- Chroma  
+## Setup
 
-AI
-- Claude (Anthropic API)  
+```bash
+# Clone
+git clone <repo> && cd permitai
 
-CAD Parsing
-- ezdxf  
+# Python 3.11+
+python -m venv .venv
+source .venv/bin/activate
 
----
+# Install
+pip install -r requirements.txt
 
-## 📁 Project Structure
+# Configure
+cp .env.example .env
+# edit .env with your API keys
+```
 
-permitai/ ├── frontend/ │   ├── src/ │   │   ├── pages/ │   │   │   ├── Upload.jsx │   │   │   ├── Results.jsx │   │   │   └── Dashboard.jsx │   │   ├── components/ │   │   │   ├── ApprovalGauge.jsx │   │   │   ├── IssueCard.jsx │   │   │   └── RevisionCompare.jsx │   │   └── main.jsx │   └── index.html ├── backend/ │   ├── main.py │   ├── routes/ │   │   ├── upload.py │   │   ├── evaluate.py │   │   └── projects.py │   ├── services/ │   │   ├── pdf_parser.py │   │   ├── vector_store.py │   │   ├── claude_engine.py │   │   └── report_generator.py │   ├── models/ │   │   └── schemas.py │   ├── db/ │   │   ├── database.py │   │   └── migrations/ │   ├── data/ │   │   └── codes/ │   └── seed_codes.py ├── CONTEXT.md ├── .env.example └── requirements.txt
+Required keys (see `.env.example`):
 
----
+- `ANTHROPIC_API_KEY` — for Claude reasoning + vision
 
-## ⚙️ Setup
+-----
 
-### 1. Clone the repo
-git clone <your-repo-url> cd permitai
+## Quick start (once built)
 
-### 2. Backend setup
-cd backend python -m venv venv source venv/bin/activate   # Mac/Linux pip install -r requirements.txt
+```python
+from permitai import evaluate
 
-### 3. Frontend setup
-cd ../frontend npm install
+report = evaluate(
+    plans="path/to/plans.pdf",
+    address="123 Main St, Los Angeles, CA",
+)
 
-### 4. Environment Variables
+print(report.summary())
+report.to_pdf("output.pdf")
+```
 
-Create a .env file in /backend:
+-----
 
-ANTHROPIC_API_KEY= SUPABASE_URL= SUPABASE_KEY= DATABASE_URL=postgresql://user:password@localhost:5432/permitai CHROMA_PERSIST_DIR=./chroma_db
+## Development
 
----
+Phased build plan in [`ROADMAP.md`](./ROADMAP.md). Architecture in [`ARCHITECTURE.md`](./ARCHITECTURE.md).
 
-### 5. Run the app
+-----
 
-Backend
-cd backend uvicorn main:app --reload
+## Disclaimer
 
-Frontend
-cd frontend npm run dev
+PermitAI provides **advisory pre-submission analysis only**. It does not constitute regulatory approval, legal advice, or professional engineering or architectural services. Final compliance determination rests with the permitting jurisdiction and the licensed design professional of record.
 
----
+-----
 
-## 🧪 Development Workflow (IMPORTANT)
+## License
 
-- Build one feature at a time
-- Always describe implementation plan before coding
-- Test components in isolation:
-  - test_eval.py (Claude)
-  - test_retrieval.py (vector store)
-- Paste full stack traces when debugging (no summaries)
-- Keep dependencies pinned
-- Keep CONTEXT.md updated
-
----
-
-## 📊 Database Schema
-
-- projects — id, name, address, jurisdiction, created_at  
-- plans — id, project_id, version, file_url, parsed_text, dimensions_json, uploaded_at  
-- evaluations — id, plan_id, approval_likelihood, issues, summary  
-- code_documents — id, jurisdiction, chunk_text, embedding_id  
-
----
-
-## ⚠️ Known Limitations (v1)
-
-- PDF files do not reliably contain structured dimension data  
-- Manual dimension entry is required for PDFs  
-- Some data is not publicly accessible:
-  - HOA rules  
-  - Utility constraints  
-  - Prior permit history  
-
----
-
-## 📚 Full Project Context
-
-👉 IMPORTANT: Read CONTEXT.md before making architectural decisions.
-
-It contains:
-- Full system design  
-- CAD parsing pipeline  
-- Code ingestion strategy  
-- Claude prompt structure  
-- Expansion roadmap  
-
----
-
-## 🎯 Goal
-
-Reduce permit approval delays by catching 70–80% of rejection issues before submission, saving weeks to months per project.
-
---
+TBD.
